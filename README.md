@@ -4,7 +4,7 @@
 
 **[Open Virtual World — Earth & Life](https://mithunsg08.github.io/virtual-world/)** (mobile-friendly prototype). If GitHub Pages shows this README instead, open the link above directly.
 
-A long-term Unreal Engine 5 life-simulation project.
+A long-term life-simulation project for US players, beginning with a mobile browser prototype. The current prototype uses US English and USD; realistic human assets and full US-world simulation are still in development.
 
 ## Vision
 
