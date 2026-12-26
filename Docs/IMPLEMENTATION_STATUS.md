@@ -14,13 +14,13 @@ A mobile-first Three.js life-simulation prototype for a US audience. The fiction
 - The family status HUD displays the mother's current routine.
 - Mobile joystick and touch action buttons remain available; the follow camera frames the player more closely.
 
-### Still missing / untested
-- Characters remain stylised procedural meshes, not photorealistic scanned humans or production-quality rigged assets.
+- Added a GTA-inspired local neighbourhood map with a full-screen map, mini-map, named POI list (home, school, grocery store, offices, hospital, park and library), player marker, waypoint selection and dotted route guide. The grocery interaction is now located at the mapped market destination. The map is schematic and covers the current prototype region, not a real US city map.\n\n### Still missing / untested
+- Characters remain stylised procedural meshes, not photorealistic scanned humans or production-quality rigged assets. A suitable CC0 realistic-human source has been identified, but its model files have not yet been bundled, rigged, or integrated; no imported realistic human is claimed.
 - Facial expression systems, lip-sync, detailed animation blending, robust collision-aware navigation, voice and believable conversational AI.
 - Family routines use simplified fixed weekday schedules and direct movement; no real pathfinding, school attendance system, workplace simulation, or dynamic family decision-making.
 - Full US-specific world detail: authentic city/neighbourhood layouts, state/city identity, zoning, emergency services, US road signage and licensed vehicle assets.
 - Actual school timetables, lessons, exams, teachers, job progression, taxes, banking, detailed housing interiors and multi-generation simulation.
-- This milestone's code has passed JavaScript syntax validation, but browser runtime behavior and GitHub Pages deployment are not yet verified.
+- Map code passed JavaScript syntax validation and its referenced DOM IDs were checked. Browser runtime behavior, map interaction on Android, and GitHub Pages deployment are not yet verified.
 - Manual Android/desktop testing, Unreal Engine compilation, multiplayer and cloud persistence remain untested/not implemented.
 
 ### Product direction
