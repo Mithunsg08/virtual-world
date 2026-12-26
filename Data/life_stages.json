@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "timeModel": {
+    "canonicalUnit": "simulation_days",
+    "displayUnits": ["years", "months", "days"],
+    "newbornAgeDays": 0
+  },
+  "stages": [
+    { "id": "baby", "displayName": "Baby", "minAgeYears": 0, "maxAgeYearsExclusive": 2 },
+    { "id": "toddler", "displayName": "Toddler", "minAgeYears": 2, "maxAgeYearsExclusive": 5 },
+    { "id": "child", "displayName": "Child", "minAgeYears": 5, "maxAgeYearsExclusive": 13 },
+    { "id": "teen", "displayName": "Teenager", "minAgeYears": 13, "maxAgeYearsExclusive": 18 },
+    { "id": "young_adult", "displayName": "Young Adult", "minAgeYears": 18, "maxAgeYearsExclusive": 30 },
+    { "id": "adult", "displayName": "Adult", "minAgeYears": 30, "maxAgeYearsExclusive": 60 },
+    { "id": "senior", "displayName": "Senior", "minAgeYears": 60, "maxAgeYearsExclusive": 100 },
+    { "id": "elder", "displayName": "Elder", "minAgeYears": 100, "maxAgeYearsExclusive": null }
+  ],
+  "notes": [
+    "Age boundaries are initial design values and may be tuned after playtesting.",
+    "Age is stored in simulation days to avoid rounding errors.",
+    "Age-appropriate interactions and restrictions must be enforced by gameplay systems."
+  ]
+}
