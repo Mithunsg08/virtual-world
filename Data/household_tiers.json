@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "description": "Configurable starting household tiers for a newly generated life. Weights and resource ranges are initial balancing placeholders and must be playtested.",
+  "selection": {
+    "method": "weighted_random",
+    "allowDeveloperOverride": true
+  },
+  "tiers": [
+    {
+      "id": "extremely_poor",
+      "displayName": "Extremely Poor",
+      "weight": 10,
+      "startingFunds": { "min": 0, "max": 100 },
+      "homeQuality": { "min": 0, "max": 1 },
+      "opportunityModifier": 0.65
+    },
+    {
+      "id": "poor",
+      "displayName": "Poor",
+      "weight": 20,
+      "startingFunds": { "min": 100, "max": 500 },
+      "homeQuality": { "min": 1, "max": 2 },
+      "opportunityModifier": 0.8
+    },
+    {
+      "id": "middle_class",
+      "displayName": "Middle Class",
+      "weight": 45,
+      "startingFunds": { "min": 500, "max": 2500 },
+      "homeQuality": { "min": 2, "max": 3 },
+      "opportunityModifier": 1.0
+    },
+    {
+      "id": "rich",
+      "displayName": "Rich",
+      "weight": 20,
+      "startingFunds": { "min": 2500, "max": 10000 },
+      "homeQuality": { "min": 3, "max": 4 },
+      "opportunityModifier": 1.2
+    },
+    {
+      "id": "very_rich",
+      "displayName": "Very Rich",
+      "weight": 5,
+      "startingFunds": { "min": 10000, "max": 50000 },
+      "homeQuality": { "min": 4, "max": 5 },
+      "opportunityModifier": 1.4
+    }
+  ],
+  "notes": [
+    "All currency values are fictional game units, not real-world currency.",
+    "Weights are normalized during selection; they are not percentages.",
+    "Starting funds and modifiers are placeholders for early prototyping.",
+    "A household tier changes starting conditions, not the player's guaranteed life outcome."
+  ]
+}
