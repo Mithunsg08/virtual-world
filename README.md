@@ -1,5 +1,9 @@
 # Virtual World
 
+## Play the browser prototype
+
+**[Open Virtual World — Earth & Life](https://mithunsg08.github.io/virtual-world/)** (mobile-friendly prototype). If GitHub Pages shows this README instead, open the link above directly.
+
 A long-term Unreal Engine 5 life-simulation project.
 
 ## Vision
