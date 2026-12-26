@@ -15,12 +15,12 @@ A mobile-first Three.js life-simulation prototype for a US audience. The fiction
 - Mobile joystick and touch action buttons remain available; the follow camera frames the player more closely.
 
 - Added a GTA-inspired local neighbourhood map with a full-screen map, mini-map, named POI list (home, school, grocery store, offices, hospital, park and library), player marker, waypoint selection and dotted route guide. The grocery interaction is now located at the mapped market destination. The map is schematic and covers the current prototype region, not a real US city map.\n\n### Still missing / untested
-- Characters remain stylised procedural meshes, not photorealistic scanned humans or production-quality rigged assets. A suitable CC0 realistic-human source has been identified, but its model files have not yet been bundled, rigged, or integrated; no imported realistic human is claimed.
+- Characters remain stylised procedural meshes, not photorealistic scanned humans or production-quality rigged assets. The CC0 MakeHuman asset pipeline and CC0 Mint realistic GLB models have been researched; no realistic external model has yet been bundled, rigged, or integrated. Mixamo is a free, royalty-free animation/auto-rig option for commercial games, but its terms are not CC0 and must be tracked separately.
 - Facial expression systems, lip-sync, detailed animation blending, robust collision-aware navigation, voice and believable conversational AI.
 - Family routines use simplified fixed weekday schedules and direct movement; no real pathfinding, school attendance system, workplace simulation, or dynamic family decision-making.
 - Full US-specific world detail: authentic city/neighbourhood layouts, state/city identity, zoning, emergency services, US road signage and licensed vehicle assets.
 - Actual school timetables, lessons, exams, teachers, job progression, taxes, banking, detailed housing interiors and multi-generation simulation.
-- Map code passed JavaScript syntax validation and its referenced DOM IDs were checked. Browser runtime behavior, map interaction on Android, and GitHub Pages deployment are not yet verified.
+- Map code passed JavaScript syntax validation and its referenced DOM IDs were checked. GitHub Pages deployment #33 succeeded, including the JavaScript syntax-check and Deploy steps. Map behavior has not yet been manually tested on Android or desktop.
 - Manual Android/desktop testing, Unreal Engine compilation, multiplayer and cloud persistence remain untested/not implemented.
 
 ### Product direction
