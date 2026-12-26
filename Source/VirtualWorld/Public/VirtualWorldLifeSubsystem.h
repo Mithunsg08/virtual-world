@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
+#include "VirtualWorldCharacterData.h"
 #include "VirtualWorldLifeSubsystem.generated.h"
 
 UENUM(BlueprintType)
@@ -82,6 +83,21 @@ struct FVWLifeProfile
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Virtual World")
     int32 SchemaVersion = 1;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Virtual World|Character")
+    FVWCharacterAttributes Attributes;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Virtual World|Character")
+    FVWCharacterPersonality Personality;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Virtual World|Character")
+    FVWCharacterAppearance Appearance;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Virtual World|Family")
+    TArray<FVWFamilyLink> FamilyLinks;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Virtual World|Family")
+    TArray<FVWHouseholdMember> HouseholdMembers;
 };
 
 UCLASS()
