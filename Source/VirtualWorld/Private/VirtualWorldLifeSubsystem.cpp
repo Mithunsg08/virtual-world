@@ -26,8 +26,18 @@ bool UVirtualWorldLifeSubsystem::CreateNewLife(
     FRandomStream Random(Seed);
 
     FVWLifeProfile NewProfile;
-    NewProfile.CharacterId = FGuid::NewGuid();
-    NewProfile.HouseholdId = FGuid::NewGuid();
+    // Derive IDs from the same seeded stream so a debug seed reproduces
+    // the complete initial identity, household tier, and starting funds.
+    const auto MakeSeededGuid = [&Random]() -> FGuid
+    {
+        return FGuid(
+            static_cast<int32>(Random.GetUnsignedInt()),
+            static_cast<int32>(Random.GetUnsignedInt()),
+            static_cast<int32>(Random.GetUnsignedInt()),
+            static_cast<int32>(Random.GetUnsignedInt()));
+    };
+    NewProfile.CharacterId = MakeSeededGuid();
+    NewProfile.HouseholdId = MakeSeededGuid();
     NewProfile.CharacterName = CleanName;
     NewProfile.GenderPresentation = Request.GenderPresentation;
     NewProfile.WorldSeed = Seed;
