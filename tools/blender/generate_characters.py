@@ -109,7 +109,9 @@ def make_character(kind):
     for obj in bpy.context.scene.objects:
         if obj==rig or obj.parent==rig: obj.select_set(True)
     rig.select_set(True); bpy.context.view_layer.objects.active=rig
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,kind+".glb"),export_format='GLB',use_selection=True,export_animations=True)
+    result = bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,kind+".glb"),export_format='GLB',use_selection=True,export_animations=True)
+    if 'FINISHED' not in result:
+        raise RuntimeError(f"GLB export failed for {kind}: {result}")
     return
 
 for category in ("adult","child","elder"):
