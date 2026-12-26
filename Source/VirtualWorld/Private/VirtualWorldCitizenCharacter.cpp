@@ -1,6 +1,7 @@
 #include "VirtualWorldCitizenCharacter.h"
 
 #include "AIController.h"
+#include "Navigation/PathFollowingComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 AVirtualWorldCitizenCharacter::AVirtualWorldCitizenCharacter()
