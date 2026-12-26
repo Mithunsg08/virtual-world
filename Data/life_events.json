@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "eventDesign": {
+    "selection": "condition_and_weight",
+    "supportsSeededOutcomes": true,
+    "eventsAreNonDeterministicOnlyWhenSeedOrStateDiffers": true,
+    "notes": "These are starter content examples. Final triggers, probabilities, and effects must be implemented and balanced in Unreal Engine."
+  },
+  "events": [
+    {
+      "id": "birth_registered",
+      "displayName": "A New Life Begins",
+      "lifeStages": ["baby"],
+      "trigger": { "type": "new_life_created" },
+      "weight": 100,
+      "effects": ["record_birth", "assign_household", "create_family_links"],
+      "contentRating": "everyone"
+    },
+    {
+      "id": "first_steps",
+      "displayName": "First Steps",
+      "lifeStages": ["toddler"],
+      "trigger": { "type": "milestone", "milestoneId": "mobility_development" },
+      "weight": 30,
+      "effects": ["record_milestone", "small_skill_progress"],
+      "contentRating": "everyone"
+    },
+    {
+      "id": "first_day_of_school",
+      "displayName": "First Day of School",
+      "lifeStages": ["child"],
+      "trigger": { "type": "age_and_eligibility", "minimumAgeYears": 5 },
+      "weight": 50,
+      "effects": ["create_school_enrolment", "record_life_event"],
+      "contentRating": "everyone"
+    },
+    {
+      "id": "career_opportunity",
+      "displayName": "A Career Opportunity",
+      "lifeStages": ["young_adult", "adult"],
+      "trigger": { "type": "world_opportunity", "requiresQualificationOrSkill": true },
+      "weight": 20,
+      "effects": ["create_job_opportunity", "record_life_event"],
+      "contentRating": "teen"
+    },
+    {
+      "id": "family_gathering",
+      "displayName": "Family Gathering",
+      "lifeStages": ["child", "teen", "young_adult", "adult", "senior", "elder"],
+      "trigger": { "type": "calendar_or_relationship_condition" },
+      "weight": 15,
+      "effects": ["relationship_interaction", "record_life_event"],
+      "contentRating": "everyone"
+    }
+  ]
+}
