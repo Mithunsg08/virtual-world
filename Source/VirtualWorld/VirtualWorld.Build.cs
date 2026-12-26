@@ -12,7 +12,9 @@ public class VirtualWorld : ModuleRules
                 "Core",
                 "CoreUObject",
                 "Engine",
-                "AIModule"
+                "AIModule",
+                "Slate",
+                "SlateCore"
             }
         );
 
