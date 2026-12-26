@@ -1,0 +1,56 @@
+name: Generate Virtual World human assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/blender/generate_characters.py'
+      - '.github/workflows/generate-characters.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: character-assets
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Check generator Python syntax
+        run: python3 -m py_compile tools/blender/generate_characters.py
+      - name: Generate rigged GLB characters
+        run: blender --background --factory-startup --python tools/blender/generate_characters.py
+      - name: Validate generated assets
+        run: |
+          python3 - <<'PY'
+          import json, os
+          root = "docs/assets/characters"
+          manifest = json.load(open(os.path.join(root, "manifest.json"), encoding="utf-8"))
+          for kind, filename in manifest["models"].items():
+              path = os.path.join(root, filename)
+              assert os.path.isfile(path), f"Missing {path}"
+              assert os.path.getsize(path) > 10000, f"Suspiciously small GLB: {path}"
+              with open(path, "rb") as f:
+                  assert f.read(4) == b"glTF", f"Invalid GLB header: {path}"
+              print(kind, filename, os.path.getsize(path), "bytes")
+          PY
+      - name: Commit generated character assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/characters/
+          if git diff --cached --quiet; then
+            echo "No generated asset changes to commit."
+          else
+            git commit -m "Generate starter rigged human GLB assets"
+            git push origin main
+          fi
