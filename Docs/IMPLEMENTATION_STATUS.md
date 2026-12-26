@@ -5,21 +5,23 @@ A mobile-first Three.js life-simulation prototype for a US audience. The fiction
 
 ### Implemented
 - Earth formation, regional terrain, river, trees, homes, roads, highway and traffic.
-- Birth opening, age progression, needs, family, school-study action, work, meals, sleep and local save/load.
+- Birth opening, age progression, needs, school-study action, work, meals, sleep and local save/load.
 - US-facing interface copy, USD display and a fictional American household (Olivia, James and Emma).
-- Rebuilt procedural human meshes with facial features, clothing and shoulder/hip pivot joints.
-- Player walk-cycle animation driven by movement.
-- Six background citizens walking between simple neighbourhood waypoints with visible arm/leg cycles.
-- Family members use the joint rig and simple time-of-day routines.
-- Closer mobile follow camera.
+- Procedural human meshes with facial features, clothing and articulated shoulder/hip joints; player and citizens have basic walk cycles.
+- Six background citizens follow waypoint loops through the neighbourhood.
+- Family members follow a weekday routine: the mother cares for the household and shops, the father travels to work, and the sister travels to school; they return home for evening and overnight routines.
+- Family-time interaction increases family bond and happiness, advances the clock by an hour, and triggers greeting gestures when family members are nearby.
+- The family status HUD displays the mother's current routine.
+- Mobile joystick and touch action buttons remain available; the follow camera frames the player more closely.
 
 ### Still missing / untested
-- Photorealistic humans: current characters remain stylised procedural meshes, not realistic scanned/rigged human assets.
-- Facial expressions, lip-sync, advanced animation blending, collision-aware navigation and believable social conversations.
-- Full US-specific world detail: authentic city/neighbourhood layouts, state/city identity, zoning, schools, emergency services, US road signage and licensed vehicle assets.
-- Actual school timetables, lessons, exams, teachers, jobs, promotions, taxes, banking, housing interiors and family generations.
-- Latest JavaScript syntax validation and GitHub Pages deployment.
-- Manual Android/desktop testing; Unreal Engine compilation; multiplayer and cloud persistence.
+- Characters remain stylised procedural meshes, not photorealistic scanned humans or production-quality rigged assets.
+- Facial expression systems, lip-sync, detailed animation blending, robust collision-aware navigation, voice and believable conversational AI.
+- Family routines use simplified fixed weekday schedules and direct movement; no real pathfinding, school attendance system, workplace simulation, or dynamic family decision-making.
+- Full US-specific world detail: authentic city/neighbourhood layouts, state/city identity, zoning, emergency services, US road signage and licensed vehicle assets.
+- Actual school timetables, lessons, exams, teachers, job progression, taxes, banking, detailed housing interiors and multi-generation simulation.
+- This milestone's code has passed JavaScript syntax validation, but browser runtime behavior and GitHub Pages deployment are not yet verified.
+- Manual Android/desktop testing, Unreal Engine compilation, multiplayer and cloud persistence remain untested/not implemented.
 
 ### Product direction
-Target audience: US players. Use US English, US dollars, and familiar US suburban/urban environments. The current fictional suburb is only a placeholder and should not be presented as a complete representation of the United States.
+Target audience: US players. Use US English, US dollars, and familiar US suburban/urban environments. The current fictional suburb is a placeholder and should not be presented as a complete representation of the United States.
