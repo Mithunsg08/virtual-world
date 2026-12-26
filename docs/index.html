@@ -1,65 +1,17 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Virtual World — Neighbourhood Preview</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Virtual World — Living Neighbourhood</title>
 <style>
-:root{--ink:#edf4ef;--muted:#a9bbb1;--panel:#101b1a;--line:#29423b;--mint:#9de3bd;--gold:#f3d58a}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1212;color:var(--ink);font-family:Inter,system-ui,Arial}
-#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 50% 0%,#20342e,#0a1212 70%)}
-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);gap:8px}
-.brand{font-weight:900;letter-spacing:.12em;font-size:13px}.brand span{color:var(--mint)}.stats{display:flex;gap:12px;color:var(--muted);font-size:12px}
-main{min-height:0;position:relative;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:10px}
-#world{width:100%;height:100%;display:block;border:1px solid #38564a;border-radius:14px;background:#253c32;touch-action:none}
-.panel{background:linear-gradient(160deg,#172723,#101918);border:1px solid var(--line);border-radius:14px;padding:13px;overflow:auto}
-h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin:0 0 10px}
-#who{font-size:19px;font-weight:800;margin:0 0 4px}.sub{font-size:12px;color:var(--muted);line-height:1.5}
-.bar{height:7px;border-radius:9px;background:#273a34;overflow:hidden;margin:5px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8fd9ae,#e8d48e);width:65%}
-button{border:1px solid #446358;background:#20372f;color:var(--ink);padding:10px 11px;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer}
-button:active{transform:scale(.97)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
-#log{font-size:11px;color:#b9c9c0;line-height:1.55;margin-top:12px;border-top:1px solid var(--line);padding-top:9px}
-footer{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 13px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
-#hint{color:var(--gold)}#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#10231d;border:1px solid #668c76;border-radius:20px;padding:8px 14px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
-#mobilepad{display:none;position:absolute;left:22px;bottom:22px;width:116px;height:116px;border-radius:50%;background:#12231ebd;border:1px solid #8bb59b88;touch-action:none}
-#stick{position:absolute;left:36px;top:36px;width:42px;height:42px;border-radius:50%;background:#a6e4bd;border:2px solid #e5fff0}
-@media(max-width:700px){main{grid-template-columns:1fr;padding:7px}#side{position:absolute;right:14px;top:14px;width:180px;max-height:48%;background:#101b1aeF;z-index:3;padding:10px}#world{height:100%}.stats{gap:7px;font-size:10px}header{padding:9px}#mobilepad{display:block}footer{font-size:10px} .actions button{padding:8px 5px}}
-</style>
-</head>
-<body><div id="app">
-<header><div class="brand">VIRTUAL <span>WORLD</span> <small style="color:#82978d">/ LIVE PREVIEW</small></div><div class="stats"><span id="clock">DAY 01 · 08:00</span><span id="cash">₹ 2,500</span><span id="fps">● LIVE</span></div></header>
-<main><canvas id="world" width="1000" height="700" aria-label="Interactive neighbourhood"></canvas>
-<section id="side" class="panel"><h2>Citizen profile</h2><div id="who">Mithun</div><div class="sub" id="desc">Young adult · Resident</div><p class="sub">Energy</p><div class="bar"><i id="energy"></i></div><p class="sub">Happiness</p><div class="bar"><i id="happy" style="width:78%"></i></div><p class="sub">Health</p><div class="bar"><i id="health" style="width:96%"></i></div><h2 style="margin-top:14px">Choose an action</h2><div class="actions"><button data-action="Go home">🏠 Home</button><button data-action="Visit shop">🛍 Shop</button><button data-action="Go to work">💼 Work</button><button data-action="Meet friend">🤝 Friend</button><button data-action="Relax in park">🌳 Park</button><button data-action="Rest">🛏 Rest</button></div><div id="log">Your new life begins. Tap a person or choose an action.</div></section>
-<div id="mobilepad"><div id="stick"></div></div><div id="toast"></div></main>
-<footer><span>WASD / Arrow keys to walk · Tap destinations to travel</span><span id="hint">Prototype build 0.1 · Single-player simulation</span></footer>
-</div>
-<script>
-(()=>{
-const c=document.getElementById('world'),ctx=c.getContext('2d'),W=1000,H=700;
-const places=[{id:'home',name:'YOUR HOME',x:115,y:105,w:175,h:112,color:'#b77e60',door:[205,217]},{id:'shop',name:'CORNER MARKET',x:720,y:90,w:190,h:125,color:'#c7a66a',door:[765,215]},{id:'work',name:'OFFICE',x:735,y:465,w:180,h:125,color:'#788f9a',door:[780,465]},{id:'park',name:'GREEN PARK',x:100,y:470,w:235,h:145,color:'#3e7752',door:[330,530]}];
-const roads=[{x:0,y:300,w:1000,h:78},{x:430,y:0,w:100,h:700}];
-const player={x:360,y:350,r:13,speed:190,name:'Mithun',energy:78,happy:78,health:96,cash:2500,target:null};
-const people=[{name:'Aarav',x:430,y:240,color:'#f0c27a',job:'Student',mood:'Curious'},{name:'Anaya',x:570,y:420,color:'#d8a0bd',job:'Shop owner',mood:'Cheerful'},{name:'Rohan',x:620,y:260,color:'#8fb8e5',job:'Office worker',mood:'Busy'},{name:'Meera',x:280,y:420,color:'#c6a6e8',job:'Neighbour',mood:'Friendly'},{name:'Kabir',x:550,y:560,color:'#d9957c',job:'Driver',mood:'Relaxed'}];
-let selected=null,keys={},last=performance.now(),minutes=8*60,day=1,joy=0;
-function drawBuilding(p){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#27352f';ctx.fillRect(p.x+14,p.y+18,35,30);ctx.fillRect(p.x+p.w-50,p.y+18,35,30);ctx.fillStyle='#463a30';ctx.fillRect(p.door[0]-12,p.door[1]-34,24,34);ctx.fillStyle='#f4e6c8';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText(p.name,p.x+p.w/2,p.y-9)}
-function person(x,y,color,label,isPlayer=false){ctx.fillStyle='#14231d';ctx.beginPath();ctx.ellipse(x,y+10,12,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-8,8,0,Math.PI*2);ctx.fill();ctx.fillStyle=isPlayer?'#b9f0cb':'#e7c7a2';ctx.fillRect(x-7,y,14,19);ctx.fillStyle='#f5f4e9';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText(label,x,y+31);if(isPlayer){ctx.strokeStyle='#b4f0ca';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y+2,17,0,Math.PI*2);ctx.stroke()}}
-function render(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#375c43';ctx.fillRect(0,0,W,H);ctx.fillStyle='#31533d';for(let x=20;x<W;x+=55)for(let y=20;y<H;y+=55){ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill()}ctx.globalAlpha=1;
-ctx.fillStyle='#4b504c';roads.forEach(r=>ctx.fillRect(r.x,r.y,r.w,r.h));ctx.strokeStyle='#d9d0a0';ctx.setLineDash([22,18]);ctx.lineWidth=3;roads.forEach(r=>{ctx.beginPath();if(r.w>r.h){ctx.moveTo(0,r.y+r.h/2);ctx.lineTo(W,r.y+r.h/2)}else{ctx.moveTo(r.x+r.w/2,0);ctx.lineTo(r.x+r.w/2,H)}ctx.stroke()});ctx.setLineDash([]);
-places.forEach(drawBuilding);for(let i=0;i<12;i++){ctx.fillStyle='#4e8a5c';ctx.beginPath();ctx.arc(130+i*17,540+(i%3)*17,9,0,7);ctx.fill()}
-people.forEach(p=>person(p.x,p.y,p.color,p.name));person(player.x,player.y,'#91d9ae',player.name,true);
-ctx.fillStyle='#ffffff12';ctx.fillRect(0,0,W,H);
-}
-function updateUI(){let h=Math.floor(minutes/60)%24,m=minutes%60;document.getElementById('clock').textContent='DAY '+String(day).padStart(2,'0')+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');document.getElementById('cash').textContent='₹ '+player.cash.toLocaleString('en-IN');document.getElementById('energy').style.width=player.energy+'%';document.getElementById('happy').style.width=player.happy+'%';document.getElementById('health').style.width=player.health+'%'}
-function log(t){document.getElementById('log').textContent=t;let z=document.getElementById('toast');z.textContent=t;z.style.opacity=1;clearTimeout(joy);joy=setTimeout(()=>z.style.opacity=0,1900)}
-function go(x,y,activity){player.target={x,y,activity};log(activity+' — walking there.')}
-function act(a){let p=places.find(x=>({ 'Go home':'home','Visit shop':'shop','Go to work':'work','Relax in park':'park'}[a])===x.id);if(a==='Meet friend'){let f=people.reduce((v,q)=>Math.hypot(q.x-player.x,q.y-player.y)<Math.hypot(v.x-player.x,v.y-player.y)?q:v,people[0]);go(f.x+24,f.y,'Meeting '+f.name);return}if(a==='Rest'){player.energy=Math.min(100,player.energy+25);player.happy=Math.min(100,player.happy+4);log('You rested. Energy restored.');updateUI();return}if(p)go(p.door[0],p.door[1],a)}
-document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>act(b.dataset.action));
-function frame(t){let dt=Math.min(.04,(t-last)/1000);last=t;let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
-if(player.target){dx=player.target.x-player.x;dy=player.target.y-player.y;let d=Math.hypot(dx,dy);if(d<7){log(player.target.activity+' — arrived.');player.target=null;player.energy=Math.max(0,player.energy-2);player.happy=Math.min(100,player.happy+2)}else{dx/=d;dy/=d}}
-let mag=Math.hypot(dx,dy);if(mag){player.x=Math.max(15,Math.min(W-15,player.x+dx/mag*player.speed*dt));player.y=Math.max(15,Math.min(H-15,player.y+dy/mag*player.speed*dt));if(!player.target)player.energy=Math.max(0,player.energy-dt*.12)}
-minutes+=dt*2.2;if(minutes>=1440){minutes-=1440;day++}people.forEach((p,i)=>{let phase=t/1700+i*2.1;p.x+=Math.cos(phase)*.12;p.y+=Math.sin(phase)*.1});updateUI();render();requestAnimationFrame(frame)}
-window.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>keys[e.key]=false);
-c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;let p=people.find(q=>Math.hypot(q.x-x,q.y-y)<22);if(p){selected=p;document.getElementById('who').textContent=p.name;document.getElementById('desc').textContent=p.job+' · '+p.mood;log('You noticed '+p.name+'. Social conversations are coming in a future build.')}else go(x,y,'Exploring neighbourhood')});
-const pad=document.getElementById('mobilepad'),stick=document.getElementById('stick');let active=false;pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId)});pad.addEventListener('pointermove',e=>{if(!active)return;let r=pad.getBoundingClientRect(),x=e.clientX-r.left-58,y=e.clientY-r.top-58,d=Math.hypot(x,y),k=Math.min(34,d)/(d||1);stick.style.left=(36+x*k)+'px';stick.style.top=(36+y*k)+'px';keys.d=x>12;keys.a=x< -12;keys.s=y>12;keys.w=y< -12});function release(){active=false;stick.style.left='36px';stick.style.top='36px';keys.w=keys.a=keys.s=keys.d=false}pad.addEventListener('pointerup',release);pad.addEventListener('pointercancel',release);
-updateUI();render();requestAnimationFrame(frame);
-})();
-</script></body></html>
+:root{color-scheme:dark;--panel:#101b1aee;--line:#38584b;--mint:#a5e8c0;--muted:#b7c8be}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1210;color:#f0f5f1;font-family:system-ui,Arial}
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto}header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 13px;background:#0c1715;border-bottom:1px solid #294238}footer{border:0;border-top:1px solid #294238;color:var(--muted);font-size:11px}.brand{font-weight:900;letter-spacing:.12em}.brand span{color:var(--mint)}.stats{display:flex;gap:12px;font-size:12px;color:var(--muted)}main{min-height:0;position:relative;padding:8px}canvas{display:block;width:100%;height:100%;border:1px solid var(--line);border-radius:13px;background:#345b43;touch-action:none}
+.panel{position:absolute;right:18px;top:18px;width:230px;max-height:calc(100% - 36px);overflow:auto;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;backdrop-filter:blur(8px)}h2{font-size:11px;letter-spacing:.13em;color:var(--mint);margin:0 0 8px;text-transform:uppercase}.name{font-size:19px;font-weight:800}.sub{font-size:11px;color:var(--muted);line-height:1.5}.bar{height:6px;background:#294039;border-radius:8px;margin:4px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:#9de2b8;width:70%}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}button{border:1px solid #486b59;background:#203b30;color:#f2f6f2;border-radius:8px;padding:8px 5px;font-weight:700;font-size:11px}button:active{transform:scale(.97)}#log{font-size:11px;line-height:1.45;color:#d1dfd5;border-top:1px solid #385247;padding-top:8px;margin-top:8px}#toast{position:absolute;top:17px;left:50%;transform:translateX(-50%);background:#12261e;border:1px solid #83b994;border-radius:20px;padding:8px 13px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:80%;text-align:center}
+#pad{display:none;position:absolute;left:18px;bottom:18px;width:116px;height:116px;border-radius:50%;background:#10231ebd;border:1px solid #8bb59b88;touch-action:none}#stick{position:absolute;left:36px;top:36px;width:42px;height:42px;border-radius:50%;background:#a6e4bd;border:2px solid #e5fff0}
+@media(max-width:700px){header{padding:8px}.stats{gap:7px;font-size:10px}.panel{right:12px;top:12px;width:166px;padding:9px;max-height:46%;}.panel .actions button{font-size:10px;padding:7px 2px}.name{font-size:16px}#pad{display:block}footer{font-size:9px}}
+</style></head><body><div id="app">
+<header><div class="brand">VIRTUAL <span>WORLD</span> <small style="color:#82978d">/ LIVING NEIGHBOURHOOD</small></div><div class="stats"><span id="clock">DAY 01 · 08:00</span><span id="cash">₹2,500</span><span id="weather">☀️</span></div></header>
+<main><canvas id="world" aria-label="Living neighbourhood game"></canvas>
+<section class="panel"><h2>Citizen profile</h2><div class="name" id="who">Mithun</div><div class="sub" id="desc">Resident · At home</div><p class="sub">Energy</p><div class="bar"><i id="energy"></i></div><p class="sub">Happiness</p><div class="bar"><i id="happy" style="width:78%"></i></div><p class="sub">Health</p><div class="bar"><i id="health" style="width:96%"></i></div><h2 style="margin-top:12px">Neighbourhood</h2><div class="actions"><button data-go="home">🏠 Home</button><button data-go="market">🛒 Market</button><button data-go="office">💼 Work</button><button data-go="park">🌳 Park</button><button id="social">🤝 Meet people</button><button id="rest">🛏 Rest</button><button id="save">💾 Save</button><button id="load">↩ Load</button></div><div id="log">Your neighbourhood is waking up. Walk, meet citizens and explore.</div><div class="sub" style="margin-top:8px">Families share homes · Citizens follow routines · Traffic moves through town</div></section>
+<div id="pad"><div id="stick"></div></div><div id="toast"></div></main>
+<footer><span>Move: WASD / arrows · Tap ground to walk · Tap a citizen to meet</span><span>Autosaves locally · Single-player preview</span></footer></div>
+<script src="app.js"></script></body></html>
