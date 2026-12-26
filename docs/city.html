@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Virtual World: Streets</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1b4a;font:600 15px system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#top{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;color:#fff;background:#1a1030cc;border:1px solid #ff5fa2;border-radius:12px;padding:10px 14px}
+#msg{width:100%;text-shadow:0 1px 3px #000}
+.pad{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.pad button{width:68px;height:68px;border-radius:50%;font-size:22px}
+#credit{position:fixed;bottom:env(safe-area-inset-bottom);width:100%;text-align:center;font-size:11px}
+#credit a{color:#ffd1e3}
+</style></head><body>
+<div id="top"><select id="place">
+<option value="25.7806,-80.1340">Miami Beach</option>
+<option value="12.9752,77.6069">Bengaluru, MG Road</option>
+<option value="40.7549,-73.9840">New York</option>
+</select><button id="full">Full screen</button><button id="mode">Walk</button><div id="msg"></div></div>
+<div class="pad" style="left:12px"><button data-k="l">◀</button><button data-k="r">▶</button></div>
+<div class="pad" style="right:12px"><button data-k="b">▼</button><button data-k="f">▲</button></div>
+<div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xf39a8b);
+scene.fog=new THREE.Fog(0xf39a8b,120,450);
+const camera=new THREE.PerspectiveCamera(65,1,1,900);
+const resize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0xffe0d0,0x40305a,2));
+const sun=new THREE.DirectionalLight(0xffb37a,2);sun.position.set(-1,1,.5);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,side:THREE.DoubleSide});
+const box=(w,h,d,c,y,z=0,x=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);return m};
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),mat(0x6f7f5a));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+
+const car=new THREE.Group();
+car.add(box(2,.7,4.4,0xe8246f,.8),box(1.8,.6,2,0x223044,1.45,.2));
+for(const x of[-1,1])for(const z of[-1.4,1.4])car.add(box(.4,.8,.8,0x111111,.4,z,x));
+const person=new THREE.Group();
+person.add(box(.6,.7,.35,0x2a9d8f,1.15),box(.35,.35,.35,0xc98f6b,1.7),box(.22,.8,.25,0x26324a,.4,0,-.16),box(.22,.8,.25,0x26324a,.4,0,.16));
+scene.add(car,person);person.visible=false;
+
+let city=new THREE.Group(),walls=[],me=car,speed=0,heading=0,ticket=0;scene.add(city);
+async function load(){
+  const id=++ticket,[lat,lon]=$('place').value.split(',').map(Number);
+  city.traverse(o=>o.geometry?.dispose());scene.remove(city);city=new THREE.Group();scene.add(city);walls=[];
+  car.position.set(0,0,0);person.position.set(3,0,0);speed=0;
+  $('msg').textContent='Loading real streets…';
+  const q=`[out:json][timeout:25];(way[building](around:350,${lat},${lon});way[highway](around:450,${lat},${lon}););out geom;`;
+  try{
+    const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:q})});
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();if(id!==ticket)return;
+    const k=111320,cos=Math.cos(lat*Math.PI/180),road=mat(0x35323d),colours=[0xf4d6c6,0x9fd8d2,0xf2a7b8,0xd9d2e9,0xe9c58f].map(mat);
+    let start=null,near=1e9;
+    data.elements.forEach((e,i)=>{
+      if(!e.geometry)return;
+      const p=e.geometry.map(g=>[(g.lon-lon)*k*cos,-(g.lat-lat)*k]);
+      if(e.tags.building){
+        const shape=new THREE.Shape(p.map(([x,z])=>new THREE.Vector2(x,-z)));
+        const h=parseFloat(e.tags.height)||(parseFloat(e.tags['building:levels'])||3)*3;
+        const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}),colours[i%5]);
+        m.rotation.x=-Math.PI/2;city.add(m);walls.push(p);
+      }else{
+        const foot=/foot|path|steps|cycle|pedestrian/.test(e.tags.highway),w=foot?2:8;
+        for(let j=1;j<p.length;j++){
+          const [ax,az]=p[j-1],[bx,bz]=p[j],len=Math.hypot(bx-ax,bz-az),x=(ax+bx)/2,z=(az+bz)/2;
+          const s=new THREE.Mesh(new THREE.BoxGeometry(w,foot?.08:.1,len+w/2),road);
+          s.position.set(x,.05,z);s.rotation.y=Math.atan2(bx-ax,bz-az);city.add(s);
+          if(!foot&&Math.hypot(x,z)<near){near=Math.hypot(x,z);start=[x,z,s.rotation.y]}
+        }
+      }
+    });
+    if(start){car.position.set(start[0],0,start[1]);heading=start[2]+Math.PI;person.position.copy(car.position)}
+    $('msg').textContent='';
+  }catch(err){if(id===ticket)$('msg').textContent='Map server is busy or offline. Pick the place again in a minute.';}
+}
+const inside=(x,z)=>walls.some(p=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
+  const [a,b]=p[i],[d,e]=p[j];if((b>z)!==(e>z)&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c});
+
+const keys={};
+for(const b of document.querySelectorAll('[data-k]')){
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=1};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[b.dataset.k]=0;
+  b.oncontextmenu=e=>e.preventDefault();
+}
+const map={ArrowUp:'f',ArrowDown:'b',ArrowLeft:'l',ArrowRight:'r'};
+addEventListener('keydown',e=>keys[map[e.key]]=1);addEventListener('keyup',e=>keys[map[e.key]]=0);
+$('place').onchange=load;
+$('full').onclick=()=>document.documentElement.requestFullscreen?.();
+$('mode').onclick=()=>{
+  if(me===car){me=person;person.visible=true;person.position.copy(car.position);
+    person.position.x+=Math.cos(heading)*2;person.position.z-=Math.sin(heading)*2}
+  else{if(person.position.distanceTo(car.position)>5){$('msg').textContent='Walk closer to your car.';return}me=car;person.visible=false}
+  speed=0;$('msg').textContent='';$('mode').textContent=me===car?'Walk':'Drive';
+};
+const clock=new THREE.Clock(),eye=new THREE.Vector3();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05),gas=(keys.f||0)-(keys.b||0),turn=(keys.l||0)-(keys.r||0),driving=me===car;
+  if(driving){speed+=gas*14*dt;speed*=Math.exp(-(gas?.3:1.5)*dt);speed=THREE.MathUtils.clamp(speed,-8,25);
+    heading+=turn*dt*1.8*THREE.MathUtils.clamp(speed/8,-1,1)}
+  else{speed=gas*4;heading+=turn*dt*2.5}
+  const x=me.position.x-Math.sin(heading)*speed*dt,z=me.position.z-Math.cos(heading)*speed*dt,
+    nose=driving?Math.sign(speed)*2.2:0;
+  if(inside(x-Math.sin(heading)*nose,z-Math.cos(heading)*nose))speed=0;else me.position.set(x,0,z);
+  me.rotation.y=heading;
+  const back=driving?12:6;
+  eye.set(me.position.x+Math.sin(heading)*back,driving?6:3.5,me.position.z+Math.cos(heading)*back);
+  camera.position.lerp(eye,1-Math.exp(-6*dt));
+  camera.lookAt(me.position.x,1.5,me.position.z);
+  renderer.render(scene,camera);
+});
+load();
+</script></body></html>
