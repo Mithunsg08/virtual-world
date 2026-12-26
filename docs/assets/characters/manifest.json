@@ -1,0 +1,17 @@
+{
+  "pipeline": "MakeHuman + MPFB + Blender",
+  "meshLicense": "CC0 1.0 (core MakeHuman/MPFB graphical assets only)",
+  "optionalAnimationSource": "Mixamo (Adobe royalty-free terms; not CC0)",
+  "runtimeFormat": "glTF 2.0 binary (.glb)",
+  "requiredClips": ["Idle", "Walk"],
+  "characters": [
+    {"id":"adult_female","file":"adult_female.glb","role":"adult woman"},
+    {"id":"adult_male","file":"adult_male.glb","role":"adult man"},
+    {"id":"teen_female","file":"teen_female.glb","role":"teen girl"},
+    {"id":"child","file":"child.glb","role":"child"},
+    {"id":"elder_female","file":"elder_female.glb","role":"elder woman"},
+    {"id":"elder_male","file":"elder_male.glb","role":"elder man"}
+  ],
+  "status": "planned-assets-not-yet-generated",
+  "fallback": "Keep current procedural characters until each licensed GLB is integrated and validated."
+}
