@@ -14,7 +14,9 @@ A mobile-first Three.js life-simulation prototype for a US audience. The fiction
 - The family status HUD displays the mother's current routine.
 - Mobile joystick and touch action buttons remain available; the follow camera frames the player more closely.
 
-- Added a GTA-inspired local neighbourhood map with a full-screen map, mini-map, named POI list (home, school, grocery store, offices, hospital, park and library), player marker, waypoint selection and dotted route guide. The grocery interaction is now located at the mapped market destination. The map is schematic and covers the current prototype region, not a real US city map.\n\n### Still missing / untested
+- Added a GTA-inspired local neighbourhood map with a full-screen map, mini-map, named POI list (home, school, grocery store, offices, hospital, park and library), player marker, waypoint selection and dotted route guide. The grocery interaction is now located at the mapped market destination. The map is schematic and covers the current prototype region, not a real US city map.
+
+### Still missing / untested
 - Characters remain stylised procedural meshes, not photorealistic scanned humans or production-quality rigged assets. The CC0 MakeHuman asset pipeline and CC0 Mint realistic GLB models have been researched; no realistic external model has yet been bundled, rigged, or integrated. Mixamo is a free, royalty-free animation/auto-rig option for commercial games, but its terms are not CC0 and must be tracked separately.
 - Facial expression systems, lip-sync, detailed animation blending, robust collision-aware navigation, voice and believable conversational AI.
 - Family routines use simplified fixed weekday schedules and direct movement; no real pathfinding, school attendance system, workplace simulation, or dynamic family decision-making.
