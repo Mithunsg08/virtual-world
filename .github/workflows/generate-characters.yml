@@ -23,11 +23,13 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --version
       - name: Check generator Python syntax
         run: python3 -m py_compile tools/blender/generate_characters.py
       - name: Generate rigged GLB characters
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
         run: blender --background --factory-startup --python tools/blender/generate_characters.py
       - name: Validate generated assets
         run: |
