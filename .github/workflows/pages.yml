@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 20
       - name: Check browser JavaScript syntax
-        run: node --check docs/earth.js
+        run: node --input-type=module --check < docs/earth.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
