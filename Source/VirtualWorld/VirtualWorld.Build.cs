@@ -11,7 +11,8 @@ public class VirtualWorld : ModuleRules
             {
                 "Core",
                 "CoreUObject",
-                "Engine"
+                "Engine",
+                "AIModule"
             }
         );
 
