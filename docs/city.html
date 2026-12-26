@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Virtual World: Streets</title>
+<title>Virtual World: One Life</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#2b1b4a;font:600 15px system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 #top{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap}
@@ -12,12 +12,15 @@ button,select{font:inherit;color:#fff;background:#1a1030cc;border:1px solid #ff5
 .pad button{width:68px;height:68px;border-radius:50%;font-size:22px}
 #credit{position:fixed;bottom:env(safe-area-inset-bottom);width:100%;text-align:center;font-size:11px}
 #credit a{color:#ffd1e3}
+#card{width:100%;background:#120a22d9;border-radius:14px;padding:10px;box-sizing:border-box}
+#card p{margin:0 0 8px}#card button{margin:0 6px 6px 0}
+#card input{font:inherit;padding:10px;border-radius:10px;border:0;width:100%;box-sizing:border-box;margin-bottom:8px;user-select:text;-webkit-user-select:text}
 </style></head><body>
 <div id="top"><select id="place">
 <option value="25.7806,-80.1340">Miami Beach</option>
 <option value="12.9752,77.6069">Bengaluru, MG Road</option>
 <option value="40.7549,-73.9840">New York</option>
-</select><button id="full">Full screen</button><button id="mode">Walk</button><div id="msg"></div></div>
+</select><button id="full">Full screen</button><button id="mode">Walk</button><div id="msg"></div><div id="card"></div></div>
 <div class="pad" style="left:12px"><button data-k="l">◀</button><button data-k="r">▶</button></div>
 <div class="pad" style="right:12px"><button data-k="b">▼</button><button data-k="f">▲</button></div>
 <div id="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div>
@@ -40,14 +43,29 @@ const box=(w,h,d,c,y,z=0,x=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),mat(0x6f7f5a));
 ground.rotation.x=-Math.PI/2;scene.add(ground);
 
-const car=new THREE.Group();
-car.add(box(2,.7,4.4,0xe8246f,.8),box(1.8,.6,2,0x223044,1.45,.2));
-for(const x of[-1,1])for(const z of[-1.4,1.4])car.add(box(.4,.8,.8,0x111111,.4,z,x));
-const person=new THREE.Group();
-person.add(box(.6,.7,.35,0x2a9d8f,1.15),box(.35,.35,.35,0xc98f6b,1.7),box(.22,.8,.25,0x26324a,.4,0,-.16),box(.22,.8,.25,0x26324a,.4,0,.16));
-scene.add(car,person);person.visible=false;
-
-let city=new THREE.Group(),walls=[],me=car,speed=0,heading=0,ticket=0;scene.add(city);
+const part=(g,c,x,y,z,o={})=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,...o}));m.position.set(x,y,z);m.castShadow=true;return m};
+const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,12),ball=r=>new THREE.SphereGeometry(r,20,16);
+const car=new THREE.Group(),paint={metalness:.6,roughness:.25};
+const body=part(cap(.75,2.9),0xb3123f,0,.75,0,paint);body.rotation.x=Math.PI/2;body.scale.set(1.3,1,.6);
+const roof=part(ball(1),0x1b2736,0,1.1,.2,{metalness:.8,roughness:.1});roof.scale.set(.85,.6,1.25);
+car.add(body,roof);
+for(const x of[-.95,.95])for(const z of[-1.4,1.4]){
+  const t=part(new THREE.CylinderGeometry(.42,.42,.3,24),0x0c0c0c,x,.42,z),h=part(new THREE.CylinderGeometry(.22,.22,.32,16),0xc8ccd4,x,.42,z,paint);
+  t.rotation.z=h.rotation.z=Math.PI/2;car.add(t,h)}
+const person=new THREE.Group(),skin=0xb9805f,legs=[],arms=[];
+const torso=part(cap(.23,.42),0x2a7f8f,0,1.2,0);torso.scale.z=.7;
+const hair=part(ball(.19),0x1c120d,0,1.79,.03);
+person.add(torso,part(ball(.17),skin,0,1.74,0),hair);
+for(const x of[-.13,.13]){const g=new THREE.Group();g.position.set(x,.9,0);g.add(part(cap(.1,.66),0x26324a,0,-.43,0));legs.push(g);person.add(g)}
+for(const x of[-.32,.32]){const g=new THREE.Group();g.position.set(x,1.45,0);g.add(part(cap(.065,.55),skin,0,-.33,0));arms.push(g);person.add(g)}
+scene.add(car,person);car.visible=false;
+renderer.shadowMap.enabled=true;ground.receiveShadow=true;
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun.target);
+Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:250});
+const win=document.createElement('canvas');win.width=win.height=64;
+const g2=win.getContext('2d');g2.fillStyle='#fff';g2.fillRect(0,0,64,64);g2.fillStyle='#35465c';g2.fillRect(12,14,40,36);g2.fillStyle='#ffd58a';g2.fillRect(12,14,19,36);
+const glass=new THREE.CanvasTexture(win);glass.wrapS=glass.wrapT=THREE.RepeatWrapping;glass.repeat.set(1/3,1/3);glass.colorSpace=THREE.SRGBColorSpace;
+let city=new THREE.Group(),walls=[],me=person,speed=0,heading=0,ticket=0,step=0;scene.add(city);
 async function load(){
   const id=++ticket,[lat,lon]=$('place').value.split(',').map(Number);
   city.traverse(o=>o.geometry?.dispose());scene.remove(city);city=new THREE.Group();scene.add(city);walls=[];
@@ -58,7 +76,7 @@ async function load(){
     const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:q})});
     if(!res.ok)throw new Error(res.status);
     const data=await res.json();if(id!==ticket)return;
-    const k=111320,cos=Math.cos(lat*Math.PI/180),road=mat(0x35323d),colours=[0xf4d6c6,0x9fd8d2,0xf2a7b8,0xd9d2e9,0xe9c58f].map(mat);
+    const k=111320,cos=Math.cos(lat*Math.PI/180),road=mat(0x35323d),colours=[0xe8d8c8,0xbfd8d4,0xe3b7b0,0xcfcbd8,0xd8bd92].map(c=>{const m=mat(c);m.map=glass;return m});
     let start=null,near=1e9;
     data.elements.forEach((e,i)=>{
       if(!e.geometry)return;
@@ -67,13 +85,13 @@ async function load(){
         const shape=new THREE.Shape(p.map(([x,z])=>new THREE.Vector2(x,-z)));
         const h=parseFloat(e.tags.height)||(parseFloat(e.tags['building:levels'])||3)*3;
         const m=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}),colours[i%5]);
-        m.rotation.x=-Math.PI/2;city.add(m);walls.push(p);
+        m.rotation.x=-Math.PI/2;m.castShadow=m.receiveShadow=true;city.add(m);walls.push(p);
       }else{
         const foot=/foot|path|steps|cycle|pedestrian/.test(e.tags.highway),w=foot?2:8;
         for(let j=1;j<p.length;j++){
           const [ax,az]=p[j-1],[bx,bz]=p[j],len=Math.hypot(bx-ax,bz-az),x=(ax+bx)/2,z=(az+bz)/2;
           const s=new THREE.Mesh(new THREE.BoxGeometry(w,foot?.08:.1,len+w/2),road);
-          s.position.set(x,.05,z);s.rotation.y=Math.atan2(bx-ax,bz-az);city.add(s);
+          s.receiveShadow=true;s.position.set(x,.05,z);s.rotation.y=Math.atan2(bx-ax,bz-az);city.add(s);
           if(!foot&&Math.hypot(x,z)<near){near=Math.hypot(x,z);start=[x,z,s.rotation.y]}
         }
       }
@@ -96,6 +114,7 @@ addEventListener('keydown',e=>keys[map[e.key]]=1);addEventListener('keyup',e=>ke
 $('place').onchange=load;
 $('full').onclick=()=>document.documentElement.requestFullscreen?.();
 $('mode').onclick=()=>{
+  if(!life?.car){$('msg').textContent='You can buy a car from age 18.';return}
   if(me===car){me=person;person.visible=true;person.position.copy(car.position);
     person.position.x+=Math.cos(heading)*2;person.position.z-=Math.sin(heading)*2}
   else{if(person.position.distanceTo(car.position)>5){$('msg').textContent='Walk closer to your car.';return}me=car;person.visible=false}
@@ -111,11 +130,83 @@ renderer.setAnimationLoop(()=>{
     nose=driving?Math.sign(speed)*2.2:0;
   if(inside(x-Math.sin(heading)*nose,z-Math.cos(heading)*nose))speed=0;else me.position.set(x,0,z);
   me.rotation.y=heading;
-  const back=driving?12:6;
-  eye.set(me.position.x+Math.sin(heading)*back,driving?6:3.5,me.position.z+Math.cos(heading)*back);
+  step+=Math.abs(speed)*dt*2.5;
+  const sw=!driving&&speed?Math.sin(step)*.6:0;
+  legs.forEach((l,i)=>l.rotation.x=i?sw:-sw);arms.forEach((l,i)=>l.rotation.x=i?-sw:sw);
+  sun.target.position.copy(me.position);sun.position.copy(me.position).add(new THREE.Vector3(-60,80,30));
+  const back=driving?12:2.5+3.5*person.scale.x;
+  eye.set(me.position.x+Math.sin(heading)*back,driving?6:1.5+2*person.scale.x,me.position.z+Math.cos(heading)*back);
   camera.position.lerp(eye,1-Math.exp(-6*dt));
-  camera.lookAt(me.position.x,1.5,me.position.z);
+  camera.lookAt(me.position.x,driving?1.5:1.5*person.scale.x,me.position.z);
   renderer.render(scene,camera);
 });
+// ---- Life: birth to death ----
+let life=null,ev=null;
+const card=$('card'),KEY='vw-life';
+const homes=[['an extremely poor',100],['a poor',800],['a middle class',8000],['a rich',60000],['a very rich',500000]];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(life))}catch{}};
+function show(text,buttons){
+  card.replaceChildren();const p=document.createElement('p');p.textContent=text;card.append(p);
+  for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=fn;card.append(b)}
+}
+function grow(){
+  person.scale.setScalar(Math.min(1,.35+life.age*.045));
+  hair.material.color.set(life.age>55?0xcfcfcf:0x1c120d);hair.scale.set(1,life.girl?1.5:1,1);
+  if(!life.car&&me===car){me=person;person.visible=true;$('mode').textContent='Drive'}
+  car.visible=!!life.car;$('mode').textContent=me===car?'Walk':'Drive';
+}
+const status=()=>`${life.name}, age ${life.age} · Health ${life.health} · Skill ${life.skill} · $${life.money.toLocaleString('en-US')}${life.love?' · '+['','Dating','Married'][life.love]:''}${life.kids?' · Children '+life.kids:''}`;
+// [from age, to age, story, [choice, changes], [choice, changes], condition]
+const events=[
+ [1,4,'You try to walk and fall down.',['Get up',{skill:2,health:-2}],['Cry for help',{skill:1}]],
+ [1,12,'You catch a fever.',['Take medicine and rest',{health:-2}],['Keep playing',{health:-12}]],
+ [5,17,'Exams are coming.',['Study hard',{skill:6}],['Play with friends',{health:4,skill:1}]],
+ [13,17,'A friend wants to skip school.',['Say no',{skill:3}],['Go along',{skill:-3,health:2}]],
+ [18,60,'Work is busy this year.',['Work extra hours',{job:1.5,health:-5}],['Keep a balance',{job:1,health:3}]],
+ [18,60,'You have a business idea.',['Invest half your money',{risk:1}],['Stay safe',{job:1}]],
+ [18,60,'You meet someone special.',['Start dating',{love:1,job:1}],['Stay single',{skill:3,job:1}],l=>!l.love],
+ [20,60,'Your partner talks about marriage.',['Get married',{love:2,money:-2000,job:1}],['Break up',{love:0,job:1}],l=>l.love==1],
+ [21,45,'You both think about a child.',['Have a child',{kids:1,money:-3000,job:1}],['Not now',{job:1}],l=>l.love==2],
+ [25,70,'Your marriage is struggling.',['Work on it together',{health:2,job:1}],['Divorce kindly',{love:0,money:-5000,job:1}],l=>l.love==2],
+ [61,120,'Your body is slowing down.',['Walk every day',{health:-2}],['Stay indoors',{health:-7}]],
+ [61,120,'Family wants to visit.',['Spend time together',{health:2}],['Rest alone',{health:-4}]]
+];
+function turn(){
+  const list=[['Live one more year',year]];
+  if(!life.car&&life.age>=18&&life.money>=5000)list.push(['Buy a car ($5,000)',()=>{life.money-=5000;life.car=true;grow();save();turn()}]);
+  show(status(),list);
+}
+function year(){
+  life.age++;if(life.age>50)life.health-=Math.floor(Math.random()*4);
+  if(life.age>=18)life.money=Math.max(0,life.money-life.kids*500);
+  if(life.health<=0)return end();
+  const fit=events.filter(e=>life.age>=e[0]&&life.age<=e[1]&&(!e[5]||e[5](life)));
+  ev=fit[Math.floor(Math.random()*fit.length)];grow();
+  show(`${status()}\n${ev[2]}`,[ev[3],ev[4]].map(([label,c])=>[label,()=>choose(c)]));
+  card.firstChild.style.whiteSpace='pre-line';
+}
+function choose(c){
+  life.health=Math.min(100,life.health+(c.health||0));life.skill=Math.max(0,life.skill+(c.skill||0));
+  life.money+=c.money||0;if(c.job)life.money+=Math.round(c.job*(1500+life.skill*120));
+  if(c.risk){const stake=Math.floor(life.money/2);life.money+=Math.random()<.3+Math.min(.4,life.skill/200)?stake:-stake}
+  if('love' in c)life.love=c.love;life.kids+=c.kids||0;life.money=Math.max(0,life.money);
+  if(life.health<=0)return end();grow();save();turn();
+}
+function end(){
+  life.health=0;try{localStorage.removeItem(KEY)}catch{}
+  show(`${life.name}'s life ended at age ${life.age}, with ${life.kids} children and $${life.money.toLocaleString('en-US')}.`,[['Start a new life',birth]]);
+}
+function birth(){
+  life=null;me=person;person.visible=true;car.visible=false;person.scale.setScalar(.35);$('mode').textContent='Drive';
+  show('A new life begins. What is your name?',[]);
+  const name=document.createElement('input');name.maxLength=20;name.placeholder='Your name';card.append(name);
+  for(const girl of[false,true]){const b=document.createElement('button');b.textContent=girl?'Born a girl':'Born a boy';
+    b.onclick=()=>{const tier=Math.floor(Math.random()*5);
+      life={name:name.value.trim()||'Baby',girl,age:0,health:100,skill:0,money:homes[tier][1],love:0,kids:0,car:false};
+      grow();save();show(`Day 1. ${life.name} is born into ${homes[tier][0]} home.`,[['Begin',turn]])};
+    card.append(b)}
+}
+try{life=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(life){grow();turn()}else birth();
 load();
 </script></body></html>
