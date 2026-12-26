@@ -26,6 +26,12 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Set up Node for browser syntax checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check browser JavaScript syntax
+        run: node --check docs/earth.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
