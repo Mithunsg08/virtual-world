@@ -81,7 +81,7 @@ bool UVirtualWorldLifeSubsystem::CreateNewLife(
     for (int32 Index = 0; Index < CaregiverCount; ++Index)
     {
         FVWHouseholdMember Caregiver;
-        Caregiver.CharacterId = FGuid::NewGuid();
+        Caregiver.CharacterId = MakeSeededGuid();
         Caregiver.DisplayName = Index == 0 ? TEXT("Caregiver One") : TEXT("Caregiver Two");
         Caregiver.AgeYears = Random.RandRange(22, 55);
         Caregiver.RelationshipToPlayer = Index == 0 ? FName(TEXT("Guardian")) : FName(TEXT("Parent"));
